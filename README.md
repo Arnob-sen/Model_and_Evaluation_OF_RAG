@@ -133,3 +133,121 @@ Default settings can be modified in `config.py` or passed as parameters when ini
 - `target_pass_rate`: Pass rate threshold to stop early (default: 0.9)
 - `max_steps_to_verify`: Maximum steps to verify per attempt (default: 6)
 
+## Example Outputs and Results
+
+### Example Solution Output
+
+When solving a problem, the solver returns a detailed result with reasoning steps, verification status, and metadata:
+
+```json
+{
+  "reasoning_steps": [
+    "The train travels a distance of 60 km.",
+    "The time taken is 45 minutes.",
+    "To convert 45 minutes to hours, divide by 60: 45 / 60 = 0.75 hours.",
+    "Now, use the formula for speed: Speed = distance / time.",
+    "Substituting the values: Speed = 60 km / 0.75 hours.",
+    "Calculating the speed: 60 / 0.75 = 80 km/h."
+  ],
+  "final_answer": "80 km/h"
+}
+```
+
+**Output Summary:**
+- Pass rate: 1.00
+- Tokens used: 2039
+- Status: SUCCESS
+- Attempts: 1
+
+The solver also provides a detailed thought process showing each step of the pipeline:
+- Initial retrieval of documents
+- Solution generation attempts
+- Step-by-step verification
+- Feedback loop iterations (if needed)
+
+### Evaluation Results on GSM8K
+
+When evaluating on the GSM8K dataset, the system generates comprehensive results comparing zero-shot baseline vs. full RAG + verification pipeline:
+
+#### Zero-Shot Baseline Results
+```
+===== ZERO-SHOT (MATCHED) RESULTS =====
+Problems evaluated       : 1319
+Final accuracy           : 82.00%
+Avg latency              : 4.14 sec/problem
+Total tokens (prompt)    : 8184
+Total tokens (completion): 8248
+Avg tokens/problem       : 328.6
+```
+
+#### Full Pipeline Results
+```
+===== FULL PIPELINE (MATCHED) RESULTS =====
+Problems evaluated       : 1319
+Final accuracy           : 84.00%
+Avg attempts per problem : 1.24
+Avg context size         : 5.00 docs
+Avg latency              : 15.49 sec/problem
+Total tokens (prompt)    : 129770
+Total tokens (completion): 20694
+Avg tokens/problem       : 3009.3
+
+Accuracy per attempt:
+  Attempt 1: 82.00%
+  Attempt 2: 83.33%
+
+Verifier pass rate per attempt:
+  Attempt 1: 92.70%
+  Attempt 2: 77.08%
+```
+
+#### Hallucination Analysis
+```
+Answer-level hallucination rates:
+  Zero-shot     : 18.00%
+  Full pipeline : 16.00%
+
+Approx overall step-level hallucination rate (full pipeline): 15.11%
+```
+
+### Generated Visualizations
+
+The evaluation pipeline generates several graphs (available in `Model_Evaluaiton.ipynb`). Below are the actual visualization results from the evaluation:
+
+#### 1. Final Accuracy Comparison
+Bar chart comparing zero-shot vs. full pipeline accuracy on GSM8K dataset.
+
+![Final Accuracy on GSM8K](assets/final_accuracy_on_GSM8K.jpeg)
+
+#### 2. Accuracy per Attempt
+Line plot showing how accuracy improves with each feedback loop attempt in the full pipeline.
+
+![Accuracy per Attempt](assets/accuracy_per_attempt.jpeg)
+
+#### 3. Verifier Pass Rate per Attempt
+Line plot showing verification pass rates across attempts, indicating the quality of reasoning steps.
+
+![Verifier Pass Rate per Attempt](assets/Verifier_pass_rate_per_attempt.jpeg)
+
+#### 4. Latency Comparison
+Bar chart comparing average latency between zero-shot and full pipeline methods.
+
+![Latency Comparison](assets/latency_comparison.jpeg)
+
+#### 5. Token Usage Comparison
+Bar chart comparing token consumption per problem, showing the computational cost difference.
+
+![Token Usage per Problem](assets/token_usage_per_problem.jpeg)
+
+#### 6. Average Attempts Needed
+Bar chart showing average number of attempts required by the full pipeline to reach a solution.
+
+![Average Attempts Needed](assets/average_attempt_needed.jpeg)
+
+#### 7. Hallucination Rate Analysis
+Bar chart comparing answer-level hallucination rates between zero-shot and full pipeline methods.
+
+![Average Hallucination Rate](assets/average_halucination_rate.jpeg)
+
+All visualizations are automatically generated when using `plot_all_comparisons()` function from the `visualization` module.
+
